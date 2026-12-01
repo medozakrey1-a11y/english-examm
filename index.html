@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>امتحان اللغة الإنجليزية التفاعلي</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .ltr-text { font-family: 'Poppins', sans-serif; direction: ltr; text-align: left; }
+    </style>
+</head>
+<body class="bg-stone-100 text-stone-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+
+    <header class="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-stone-200 dark:border-slate-800 px-5 py-3.5 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-red-700 text-white flex items-center justify-center text-lg font-black">EN</span>
+            <div>
+                <h1 class="text-base md:text-lg font-black text-red-800 dark:text-rose-400">امتحان اللغة الإنجليزية التفاعلي</h1>
+                <p class="text-[11px] text-stone-500 dark:text-slate-400">30 سؤال اختيار من متعدد</p>
+            </div>
+        </div>
+        <button type="button" id="themeBtn" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-bold border border-stone-300 dark:border-slate-700 cursor-pointer">
+            🌙 الوضع الليلي
+        </button>
+    </header>
+
+    <main class="max-w-3xl mx-auto p-4 md:p-7">
+
+        <!-- شاشة البداية وتخصيص الامتحان -->
+        <section id="setupBox" class="bg-white dark:bg-slate-900 p-6 md:p-9 rounded-3xl shadow border border-stone-200 dark:border-slate-800 space-y-5">
+            <h2 class="text-xl font-black text-center">تسجيل الدخول وتخصيص الامتحان</h2>
+            <p id="errMsg" class="hidden text-center text-xs font-bold text-red-600 bg-red-50 dark:bg-red-950/50 py-2.5 px-3 rounded-xl"></p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-extrabold mb-1.5">اسم الطالب:</label>
+                    <input type="text" id="nameInput" placeholder="اكتب اسمك..." class="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold mb-1.5">رقم الهاتف:</label>
+                    <input type="tel" id="phoneInput" placeholder="01xxxxxxxxx" class="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-bold font-mono">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold mb-1.5">اختر الجزئية:</label>
+                <select id="sectionInput" class="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-bold">
+                    <option value="all">كل الأسئلة (30 سؤال)</option>
+                    <option value="conditionals">الجزء الأول: الشرط والاختصار (1 - 8)</option>
+                    <option value="verbs_gerunds">الجزء الثاني: الأفعال والمصدر والـ Gerund (9 - 16)</option>
+                    <option value="clauses_inversion">الجزء الثالث: الوصل والانقلاب والاحتياج (17 - 30)</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-extrabold mb-1.5">عدد الأسئلة:</label>
+                    <select id="countInput" class="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-bold"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold mb-1.5">الوقت (بالدقائق):</label>
+                    <select id="timeInput" class="w-full px-4 py-3 rounded-xl border border-stone-300 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-bold">
+                        <option value="10">10 دقائق</option>
+                        <option value="15">15 دقيقة</option>
+                        <option value="20" selected>20 دقيقة</option>
+                        <option value="30">30 دقيقة</option>
+                        <option value="45">45 دقيقة</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="button" id="startBtn" class="w-full bg-red-700 hover:bg-red-800 text-white py-3.5 rounded-2xl font-black text-base cursor-pointer transition">
+                ابدأ الامتحان 🚀
+            </button>
+        </section>
+
+        <!-- شاشة الامتحان -->
+        <section id="examBox" class="hidden space-y-4">
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-stone-200 dark:border-slate-800 flex flex-wrap justify-between items-center gap-2">
+                <div>
+                    <div id="infoStudent" class="text-sm font-black">---</div>
+                    <div id="infoSection" class="text-xs text-stone-500 dark:text-slate-400">---</div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" id="mapBtn" class="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-slate-800 text-xs font-extrabold border border-stone-300 dark:border-slate-700 cursor-pointer">
+                        خريطة الأسئلة
+                    </button>
+                    <span id="qIndexText" class="px-3 py-1.5 rounded-xl bg-red-50 dark:bg-slate-800 text-red-800 dark:text-rose-300 text-xs font-black">1 / 1</span>
+                    <span id="timerText" class="px-3 py-1.5 rounded-xl bg-red-700 text-white text-xs font-black font-mono">20:00</span>
+                </div>
+            </div>
+
+            <div id="mapBox" class="hidden bg-white dark:bg-slate-900 p-4 rounded-2xl border border-stone-200 dark:border-slate-800">
+                <div id="mapGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+            </div>
+
+            <div id="qCard" class="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-3xl border border-stone-200 dark:border-slate-800 min-h-[260px]"></div>
+
+            <div class="flex justify-between items-center">
+                <button type="button" id="prevBtn" class="px-5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 font-extrabold text-sm disabled:opacity-40 cursor-pointer">
+                    ⬅️ السابق
+                </button>
+                <button type="button" id="nextBtn" class="px-6 py-3 rounded-xl bg-red-700 hover:bg-red-800 text-white font-extrabold text-sm cursor-pointer">
+                    التالي ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- شاشة النتيجة -->
+        <section id="resultBox" class="hidden space-y-5">
+            <div class="bg-white dark:bg-slate-900 p-7 rounded-3xl border border-stone-200 dark:border-slate-800 text-center space-y-4">
+                <h2 class="text-2xl font-black">نتيجة الامتحان</h2>
+                <p id="resStudent" class="text-xs font-bold text-stone-500 dark:text-slate-400"></p>
+                <div id="resScore" class="text-4xl font-black text-red-700 dark:text-rose-400 font-mono">0 / 0</div>
+                <div id="resStats" class="text-xs font-extrabold"></div>
+
+                <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                    <a id="mailBtn" href="#" target="_blank" class="bg-red-700 hover:bg-red-800 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">
+                        📧 إرسال عبر الجيميل
+                    </a>
+                    <a id="waBtn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">
+                        💬 واتساب
+                    </a>
+                    <button type="button" id="copyBtn" class="bg-stone-200 dark:bg-slate-800 px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
+                        📋 نسخ التقرير
+                    </button>
+                    <button type="button" id="retryBtn" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
+                        🔄 إعادة الامتحان
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-stone-200 dark:border-slate-800 ltr-text space-y-2.5" id="reviewBox"></div>
+        </section>
+
+    </main>
+
+    <script>
+        const TEACHER_EMAIL = "medozakrey1@gmail.com";
+        const EJS_KEY = "0gjud3G2OU9xziiAc";
+        const EJS_SERVICE = "service_ph07yuc";
+        const EJS_TEMPLATE = "template_0205j8d";
+
+        if (window.emailjs) {
+            emailjs.init({ publicKey: EJS_KEY });
+        }
+
+        const QUESTIONS = [
+            { id: 1, sec: "conditionals", pts: 2, q: "1: .....our goalkeeper,we would have lost the match", opts: ["a-if it were not for", "b-if it had not been for", "c-as long as", "d-with out"], ans: 1 },
+            { id: 2, sec: "conditionals", pts: 2, q: "2: Had I a camera,I....many photos", opts: ["a-would take", "b-would have taken", "c-will take", "d-must take"], ans: 0 },
+            { id: 3, sec: "conditionals", pts: 2, q: "3: Had I to buy a camera,I.....many photos", opts: ["a-will take", "b-would take", "c-would have taken", "d-took"], ans: 1 },
+            { id: 4, sec: "conditionals", pts: 1, q: "4: Had I bought a camera,I....many photos", opts: ["a-would take", "b-would have taken", "c-will take", "d-were take"], ans: 1 },
+            { id: 5, sec: "conditionals", pts: 2, q: "5: .......Mariem be clever,she would pass the exam", opts: ["a-should", "b-were", "c-if", "d-must"], ans: 0 },
+            { id: 6, sec: "conditionals", pts: 2, q: "6: ......Mariem clever,she would pass the exam.", opts: ["a-should", "b-if", "c-were", "d-must"], ans: 2 },
+            { id: 7, sec: "conditionals", pts: 2, q: "7: if he.......well,he would have got a prize.", opts: ["a-played", "b-had played", "c-has played", "d-plays"], ans: 0 },
+            { id: 8, sec: "conditionals", pts: 1, q: "8: if i had studied well,i would have passed my exams.this means that...", opts: ["a-i study hard", "b-i did not study hard", "c-i studied hard", "d-b and c"], ans: 1 },
+            { id: 9, sec: "verbs_gerunds", pts: 1, q: "9: he is a famous scientist. he dedicated his life......ill people", opts: ["a-to helping", "b-to help", "c-helping", "D-a and c"], ans: 0 },
+            { id: 10, sec: "verbs_gerunds", pts: 1, q: "10: i was made......hard.", opts: ["a-study", "b-to study", "C-studying", "d-a and b"], ans: 1 },
+            { id: 11, sec: "verbs_gerunds", pts: 2, q: "11: it is vital that she......her home work", opts: ["a-do", "b-does", "c-doing", "d-to do"], ans: 0 },
+            { id: 12, sec: "verbs_gerunds", pts: 2, q: "12: i suggested he........football,he has a good talent", opts: ["a-play", "B-to play", "c-plays", "d-playing"], ans: 0 },
+            { id: 13, sec: "verbs_gerunds", pts: 1, q: "13: our teacher made us......the lesson well.", opts: ["a-understand", "b-to understand", "c-understood", "d-understanding"], ans: 0 },
+            { id: 14, sec: "verbs_gerunds", pts: 1, q: "14: i remembered .......her phone number before saying bey.", opts: ["a-to take", "b-taking", "C-took", "d-taken"], ans: 0 },
+            { id: 15, sec: "verbs_gerunds", pts: 2, q: "15: i had many thoughts that i ......the door,but .....the end it was closed", opts: ["a-forgot closing-in", "b-forgot closing-at", "c-forgot to close-in", "d-forgot to close-at"], ans: 0 },
+            { id: 16, sec: "verbs_gerunds", pts: 1, q: "16: i tried .....him,but his phone was closed.", opts: ["a-to call", "b-calling", "C-having called", "D-to calling"], ans: 1 },
+            { id: 17, sec: "clauses_inversion", pts: 2, q: "17: i have two brothers,.....are abroad", opts: ["a-both of whom", "b-both of who", "c-both of them", "d-a and c"], ans: 0 },
+            { id: 18, sec: "clauses_inversion", pts: 1, q: "18: i have two brothers. ......are abroad", opts: ["a-Both of whom", "b-Both of them", "c-Both of who", "d-a and b"], ans: 1 },
+            { id: 19, sec: "clauses_inversion", pts: 1, q: "19: i have two  brothers and ......are abroad.", opts: ["a-both of whom", "b-both of them", "c-both of who", "d-a and b"], ans: 1 },
+            { id: 20, sec: "clauses_inversion", pts: 1, q: "20: i have two brothers;......are abroad", opts: ["a-both of whom", "b-both of them", "c-both of which", "d-a and b"], ans: 1 },
+            { id: 21, sec: "clauses_inversion", pts: 1, q: "21: Mariem is the most beautiful girl.....i have ever seen", opts: ["a-that", "b-who", "c-whom", "d-a and b"], ans: 0 },
+            { id: 22, sec: "clauses_inversion", pts: 1, q: "22: Mariem is the first one......the exam", opts: ["a-to finish", "b-finishing", "c-who finishes", "D-a and c"], ans: 0 },
+            { id: 23, sec: "clauses_inversion", pts: 1, q: "23: she said that she will call me bac,but may be she........me", opts: ["a-forgot to call", "b-forgot calling", "c-remember calling", "d-remember to call"], ans: 0 },
+            { id: 24, sec: "clauses_inversion", pts: 2, q: "24: i am waiting for the rider.Here.....", opts: ["a-he comes", "b-comes he", "c-came he", "d-he came"], ans: 0 },
+            { id: 25, sec: "clauses_inversion", pts: 2, q: "25: Here.......", opts: ["a-came the train", "b-the train came", "c-it came", "d-came it"], ans: 0 },
+            { id: 26, sec: "clauses_inversion", pts: 2, q: "26: often.....", opts: ["a-does he play football", "b-he plays football", "c-he does not play football", "d-is he play football"], ans: 0 },
+            { id: 27, sec: "clauses_inversion", pts: 2, q: "27: in the garden....many trees", opts: ["a-stand", "b-stands", "c-did stand", "d-a and c"], ans: 0 },
+            { id: 28, sec: "clauses_inversion", pts: 2, q: "28: the policy,i believe,....changing", opts: ["a-does need", "b-needs", "c-needs to be", "d-a and b"], ans: 1 },
+            { id: 29, sec: "clauses_inversion", pts: 1, q: "29: i need .... my teeth", opts: ["a-to brush", "b-brushing", "c-to brushing", "d-a and b"], ans: 0 },
+            { id: 30, sec: "clauses_inversion", pts: 1, q: "30: my teeth need.....", opts: ["a-brushing", "b-to be brushed", "c-to have a brush", "d-all the choices"], ans: 0 }
+        ];
+
+        let quizList = [];
+        let idx = 0;
+        let userAns = {};
+        let timer = null;
+        let remSec = 0;
+        let student = { name: "", phone: "" };
+        let finalReport = "";
+
+        const getPool = () => {
+            const s = document.getElementById("sectionInput").value;
+            return s === "all" ? QUESTIONS : QUESTIONS.filter(x => x.sec === s);
+        };
+
+        const fillCounts = () => {
+            const len = getPool().length;
+            const sel = document.getElementById("countInput");
+            const vals = [5, 10, 15, 20, len].filter((v, i, a) => v > 0 && v <= len && a.indexOf(v) === i).sort((a, b) => a - b);
+            sel.innerHTML = vals.map(v => `<option value="${v}">${v === len ? `كل الأسئلة (${v})` : `${v} أسئلة`}</option>`).join("");
+            sel.value = String(len);
+        };
+
+        const showError = (msg) => {
+            const el = document.getElementById("errMsg");
+            el.textContent = msg;
+            el.classList.remove("hidden");
+        };
+
+        const startQuiz = () => {
+            const name = document.getElementById("nameInput").value.trim();
+            const phone = document.getElementById("phoneInput").value.trim();
+            if (!name) return showError("اكتب اسم الطالب أولاً.");
+            if (phone.length < 7) return showError("اكتب رقم هاتف صحيح.");
+            document.getElementById("errMsg").classList.add("hidden");
+
+            student = { name, phone };
+            const count = parseInt(document.getElementById("countInput").value, 10);
+            const mins = parseInt(document.getElementById("timeInput").value, 10);
+
+            const pool = [...getPool()].sort(() => Math.random() - 0.5);
+            quizList = pool.slice(0, count);
+            idx = 0;
+            userAns = {};
+            remSec = mins * 60;
+
+            document.getElementById("infoStudent").textContent = `${name} (${phone})`;
+            document.getElementById("infoSection").textContent = document.getElementById("sectionInput").selectedOptions[0].text;
+
+            document.getElementById("setupBox").classList.add("hidden");
+            document.getElementById("resultBox").classList.add("hidden");
+            document.getElementById("examBox").classList.remove("hidden");
+
+            renderMap();
+            renderQ();
+            runTimer();
+        };
+
+        const runTimer = () => {
+            clearInterval(timer);
+            const el = document.getElementById("timerText");
+            const tick = () => {
+                const m = Math.floor(remSec / 60);
+                const s = remSec % 60;
+                el.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+                if (remSec <= 0) {
+                    clearInterval(timer);
+                    submitQuiz();
+                }
+                remSec--;
+            };
+            tick();
+            timer = setInterval(tick, 1000);
+        };
+
+        const renderMap = () => {
+            document.getElementById("mapGrid").innerHTML = quizList.map((_, i) => {
+                let c = "h-9 rounded-lg text-xs font-black border cursor-pointer ";
+                if (i === idx) c += "bg-red-700 text-white border-red-800";
+                else if (userAns[i] !== undefined) c += "bg-emerald-600 text-white border-emerald-700";
+                else c += "bg-stone-100 dark:bg-slate-800 border-stone-300 dark:border-slate-700";
+                return `<button type="button" class="${c}" onclick="jumpQ(${i})">${i + 1}</button>`;
+            }).join("");
+        };
+
+        const jumpQ = (i) => {
+            idx = i;
+            renderQ();
+            renderMap();
+        };
+
+        const renderQ = () => {
+            const item = quizList[idx];
+            document.getElementById("qIndexText").textContent = `سؤال ${idx + 1} من ${quizList.length}`;
+            document.getElementById("prevBtn").disabled = idx === 0;
+            document.getElementById("nextBtn").textContent = idx === quizList.length - 1 ? "تسليم الامتحان 🏁" : "التالي ➡️";
+
+            const optsHtml = item.opts.map((o, i) => {
+                const active = userAns[idx] === i;
+                return `
+                    <button type="button" data-opt="${i}" class="opt-item w-full text-left flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition ${active ? "bg-red-50 border-red-600 dark:bg-rose-950/40 dark:border-rose-400 font-bold" : "bg-stone-50 dark:bg-slate-800/70 border-stone-200 dark:border-slate-700"}">
+                        <span class="w-4 h-4 rounded-full border flex items-center justify-center text-[10px] ${active ? "border-red-600 bg-red-600 text-white" : "border-stone-400"}">${active ? "✓" : ""}</span>
+                        <span class="text-sm md:text-base">${o}</span>
+                    </button>
+                `;
+            }).join("");
+
+            document.getElementById("qCard").innerHTML = `
+                <div class="text-xs font-black text-red-700 dark:text-rose-400 mb-3">${item.pts} ${item.pts === 2 ? "درجات" : "درجة"}</div>
+                <h3 class="ltr-text text-base md:text-xl font-bold mb-5">${item.q}</h3>
+                <div class="ltr-text space-y-2.5">${optsHtml}</div>
+            `;
+
+            document.querySelectorAll(".opt-item").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    userAns[idx] = parseInt(btn.getAttribute("data-opt"), 10);
+                    renderQ();
+                    renderMap();
+                });
+            });
+        };
+
+        const submitQuiz = () => {
+            clearInterval(timer);
+            let score = 0, full = 0, ok = 0, bad = 0;
+            const lines = [];
+            const cards = [];
+
+            quizList.forEach((item, i) => {
+                full += item.pts;
+                const picked = userAns[i];
+                const right = picked === item.ans;
+                if (right) { score += item.pts; ok++; } else { bad++; }
+
+                const pTxt = picked !== undefined ? item.opts[picked] : "لم يُجب";
+                const rTxt = item.opts[item.ans];
+                lines.push(`Q${i + 1}: [${pTxt}] -> ${right ? `Correct (+${item.pts})` : `Wrong | Answer: ${rTxt}`}`);
+
+                cards.push(`
+                    <div class="p-3.5 rounded-xl border ${right ? "bg-emerald-50/70 border-emerald-300 dark:bg-emerald-950/25 dark:border-emerald-800" : "bg-red-50/70 border-red-300 dark:bg-rose-950/25 dark:border-rose-800"}">
+                        <div class="font-bold text-sm mb-1">${item.q} (${right ? `+${item.pts}` : `0/${item.pts}`})</div>
+                        <div class="text-xs">Your answer: ${pTxt}</div>
+                        ${!right ? `<div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">Correct: ${rTxt}</div>` : ""}
+                    </div>
+                `);
+            });
+
+            const pct = full ? Math.round((score / full) * 100) : 0;
+            const now = new Date().toLocaleString();
+
+            document.getElementById("resStudent").textContent = `${student.name} • ${student.phone}`;
+            document.getElementById("resScore").textContent = `${score} / ${full}`;
+            document.getElementById("resStats").textContent = `النسبة: ${pct}% | صحيح: ${ok} | خطأ: ${bad}`;
+            document.getElementById("reviewBox").innerHTML = cards.join("");
+
+            finalReport = `امتحان اللغة الإنجليزية\nالاسم: ${student.name}\nالهاتف: ${student.phone}\nالدرجة: ${score}/${full} (${pct}%)\nالتاريخ: ${now}\n----------------\n${lines.join("\n")}`;
+
+            const sub = encodeURIComponent(`نتيجة امتحان اللغة الإنجليزية - ${student.name} (${score}/${full})`);
+            const body = encodeURIComponent(finalReport);
+            document.getElementById("mailBtn").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TEACHER_EMAIL)}&su=${sub}&body=${body}`;
+            document.getElementById("waBtn").href = `https://wa.me/?text=${body}`;
+
+            document.getElementById("examBox").classList.add("hidden");
+            document.getElementById("resultBox").classList.remove("hidden");
+
+            if (window.emailjs) {
+                emailjs.send(EJS_SERVICE, EJS_TEMPLATE, {
+                    to_email: TEACHER_EMAIL,
+                    student_name: student.name,
+                    student_phone: student.phone,
+                    score: `${score}/${full} (${pct}%)`,
+                    submitted_at: now,
+                    subject: `نتيجة امتحان اللغة الإنجليزية - ${student.name}`,
+                    answers_report: lines.join("\n"),
+                    message: finalReport
+                }).catch(() => {});
+            }
+        };
+
+        document.getElementById("sectionInput").addEventListener("change", fillCounts);
+        document.getElementById("startBtn").addEventListener("click", startQuiz);
+        document.getElementById("mapBtn").addEventListener("click", () => {
+            document.getElementById("mapBox").classList.toggle("hidden");
+        });
+        document.getElementById("prevBtn").addEventListener("click", () => {
+            if (idx > 0) { idx--; renderQ(); renderMap(); }
+        });
+        document.getElementById("nextBtn").addEventListener("click", () => {
+            if (idx < quizList.length - 1) { idx++; renderQ(); renderMap(); }
+            else submitQuiz();
+        });
+        document.getElementById("copyBtn").addEventListener("click", () => {
+            navigator.clipboard?.writeText(finalReport);
+        });
+        document.getElementById("retryBtn").addEventListener("click", () => location.reload());
+        document.getElementById("themeBtn").addEventListener("click", () => {
+            const dark = document.documentElement.classList.toggle("dark");
+            document.documentElement.classList.toggle("light", !dark);
+            document.getElementById("themeBtn").textContent = dark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+        });
+
+        fillCounts();
+    </script>
+</body>
+</html>
